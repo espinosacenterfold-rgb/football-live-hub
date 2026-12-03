@@ -104,6 +104,12 @@ DATA_SOURCE=auto           # auto | espn | football-data，默认 auto
 
 `plus.fifa.com`、`www.uefa.tv`、`onefootball.com`、`dazn.com`、`www.youtube.com`、`www.youtube-nocookie.com`
 
+当前嵌入状态（2026-12-03 查响应头实测）：
+
+- **可站内框内打开**：UEFA.tv（`uefa.tv/live` 直播页）、DAZN（首页）。框内是官方平台自己的页面，登录 / 付费 / 地区限制在框内照常生效，视频流量仍是浏览器直连官方平台，不经过本站 Worker / 服务器。
+- **只能外链**：OneFootball（返回 `X-Frame-Options: DENY`，禁止被嵌入）、FIFA+（已并入 DAZN，走外链）。
+- YouTube 官方视频也可以嵌入，但必须用官方真实视频 ID，不编 ID；ESPN / football-data.org 不提供视频 ID，所以目前没有默认的 YouTube 条目。
+
 添加一个已审核来源的方法：
 
 1. 拿到官方提供的 embed URL（例如某官方 YouTube 视频的 `/embed/` 链接）；不要编视频 ID。
@@ -130,7 +136,7 @@ football-live-hub/
 │  ├─ types.ts                   共享比赛 / 积分榜 / 播放器类型
 │  ├─ data/leagues.ts           联赛注册表（12 项免费 + ESPN 补充，诚实标注）
 │  ├─ data/demo.ts              演示比赛（仅兜底，带 DEMO 标记）
-│  ├─ config/players.ts        播放器白名单 + 配置（v1 全为外链型）
+│  ├─ config/players.ts        播放器白名单 + 配置（UEFA.tv、DAZN 站内嵌，OneFootball 仅外链）
 │  ├─ lib/api.ts                只调本站 /api，不直调上游、不带 key
 │  └─ components/PlayerBox.tsx  白名单 iframe / 外链按钮
 ├─ worker/src/
