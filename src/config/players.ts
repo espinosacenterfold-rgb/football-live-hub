@@ -1,8 +1,12 @@
 // 播放器白名单（前端 + Worker 共用同一份规则，见 worker/src/whitelist.ts）。
 // 原则：只允许官方 / 已获授权 / 明确允许嵌入的来源；
 // 绝不接受任意用户提交的 iframe 地址，绝不放盗播流。
-// v1 默认条目全部为“外链型”（embedUrl 为 null）：因为没有哪一场
-// 具体比赛的官方 embed URL 是可以凭空写出来的——编一个视频 ID 就是假数据。
+// 站内嵌入实测（2026-12-03，查响应头）：
+//   UEFA.tv、DAZN 首页无 X-Frame-Options / frame-ancestors 限制，可以框内打开；
+//   OneFootball 返回 X-Frame-Options: DENY，禁止被嵌入，只能外链；
+//   FIFA+（plus.fifa.com）已 301 跳到 DAZN，仍走外链。
+// 框内打开的是官方平台自己的页面（登录 / 付费 / 地区限制在框内照常生效），
+// 视频流量仍是浏览器直连官方平台，不经过本站 Worker / 服务器。
 // 管理员添加可嵌入源的方法见 README《播放器管理》：
 //   1) 拿到官方提供的 embed URL（如 YouTube 官方频道视频的 /embed/ 链接）；
 //   2) 在下方 entries 里加一条，embedAllowed 设为 true；
@@ -40,10 +44,10 @@ export const PLAYER_ENTRIES: PlayerEntry[] = [
   },
   {
     id: 'uefa-tv', name: 'UEFA.tv', provider: 'UEFA',
-    embedUrl: null,
+    embedUrl: 'https://www.uefa.tv/live',
     externalUrl: 'https://www.uefa.tv/',
-    embedAllowed: false,
-    note: '欧足联官方：青年赛、女足、集锦为主。',
+    embedAllowed: true,
+    note: '欧足联官方直播页，站内框内打开；青年赛、女足、集锦为主，登录 / 地区限制在框内照常生效。',
     leagues: ['CL', 'EL', 'ECL', 'EC', 'uefa.champions', 'uefa.europa', 'uefa.euro'],
   },
   {
@@ -51,15 +55,15 @@ export const PLAYER_ENTRIES: PlayerEntry[] = [
     embedUrl: null,
     externalUrl: 'https://onefootball.com/',
     embedAllowed: false,
-    note: '比分、集锦很全；不持有英超直播版权，直播仅限其有版权的少数联赛。',
+    note: '比分、集锦很全；不持有英超直播版权，直播仅限其有版权的少数联赛。该站禁止被嵌入，只能点外链去原站看。',
     leagues: ['*'],
   },
   {
     id: 'dazn-free', name: 'DAZN 免费档', provider: 'DAZN',
-    embedUrl: null,
+    embedUrl: 'https://www.dazn.com/',
     externalUrl: 'https://www.dazn.com/',
-    embedAllowed: false,
-    note: '免费注册后看精选场次；完整赛季需订阅，各国免费场次不同。',
+    embedAllowed: true,
+    note: '站内框内打开，免费注册 / 登录 / 订阅在框内完成；免费场次按国家不同，各国免费场次不同。',
     leagues: ['PD', 'SA', 'DED', 'esp.1', 'ita.1', 'ned.1'],
   },
 ]
