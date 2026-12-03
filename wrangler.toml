@@ -1,0 +1,25 @@
+# FOOTY — Cloudflare Workers + Static Assets
+# Worker 名称：footy-live-hub
+# 自定义域名：https://kyzmyapi.kdns.fr/
+#   注意：kyzmyapi.kdns.fr 本身就是一个 Cloudflare zone（Zone ID c892cf4ae8de08ac6aa35190d5e5a3c4，
+#   账号 b004f4a9ffbe478372a1a8625f6c398c，Free 计划，已激活），不是 kdns.fr 的子域名。
+#   用于部署的 API token 没有该 zone 的 dns_records 权限（DNS 列表返回 403），
+#   因此不要指望用 API 创建 DNS 记录；自定义域名须走 Workers custom-domains API
+#   （见 DEPLOY.md），或在 Dashboard 里手动绑定。
+name = "footy-live-hub"
+main = "worker/src/worker.ts"
+compatibility_date = "2025-01-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+# 可选：KV 缓存（不配也能运行，Worker 会用进程内 60 秒缓存兜底）。
+# 需要时先 `npx wrangler kv namespace create FOOTY_KV`，再取消下面注释并填入 id。
+# [[kv_namespaces]]
+# binding = "FOOTY_KV"
+# id = "PASTE_KV_NAMESPACE_ID_HERE"
+
+[vars]
+DATA_SOURCE = "auto"
